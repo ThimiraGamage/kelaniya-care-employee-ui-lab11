@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab 11 component experiments</title>
+    <script>
+      window.labLogs = [];
+      for (const level of ['log', 'error', 'warn']) {
+        const original = console[level].bind(console);
+        console[level] = (...args) => {
+          original(...args);
+          let cursor = 1;
+          const first = typeof args[0] === 'string'
+            ? args[0].replace(/%[sdifoOc]/g, () => String(args[cursor++] ?? ''))
+            : String(args[0]);
+          const message = [first, ...args.slice(cursor).map(String)].join(' ');
+          window.labLogs.push({ level, message });
+          window.dispatchEvent(new Event('lab-console'));
+        };
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
